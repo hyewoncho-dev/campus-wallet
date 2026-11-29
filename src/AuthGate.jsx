@@ -1,87 +1,32 @@
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "./firebase/config";
-import AuthForm from "./AuthForm";
-import App from "./App";
+import { useEffect, useState } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from './firebase/config'
+import AuthForm from './AuthForm'
+import App from './App'
 
-function AuthGate() {
-  // 현재 로그인한 사용자
-  const [user, setUser] = useState(null);
+export default function AuthGate() {
+  const [user, setUser] = useState(undefined)
 
-  // 로그인 상태 확인 중인지 관리
-  const [loading, setLoading] = useState(true);
-
-  // 오류 메시지
-  const [error, setError] = useState("");
-
-  // Firebase 로그인 상태 확인
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (currentUser) => {
-        setUser(currentUser);
-        setLoading(false);
-      },
-      () => {
-        setError("로그인 상태를 확인하지 못했습니다.");
-        setLoading(false);
-      },
-    );
+    const unsubscribe = onAuthStateChanged(auth, setUser)
+    return unsubscribe
+  }, [])
 
-    return () => unsubscribe();
-  }, []);
-
-  // 로그아웃
-  const handleLogout = async () => {
-    try {
-      setError("");
-      await signOut(auth);
-    } catch {
-      setError("로그아웃에 실패했습니다.");
-    }
-  };
-
-  // 로그인 상태 확인 중
-  if (loading) {
-    return <p>로그인 상태를 확인하고 있습니다...</p>;
+  if (user === undefined) {
+    return <div className="cw-auth-stage">로그인 상태를 확인하는 중이에요...</div>
   }
 
-  // 인증 오류 발생
-  if (error && !user) {
-    return <p role="alert">{error}</p>;
-  }
-
-  // 로그인하지 않은 사용자
   if (!user) {
-    return <AuthForm />;
+    return (
+      <div className="cw-auth-stage">
+        <div className="cw-auth-card">
+          <div className="cw-auth-brand"><span>✿</span> Campus Wallet</div>
+          <p className="cw-auth-intro">내 생활비를 기록하는 가장 산뜻한 방법 🌷</p>
+          <AuthForm />
+        </div>
+      </div>
+    )
   }
 
-  // 로그인한 사용자
-  return (
-    <>
-      <header
-        style={{
-          maxWidth: "900px",
-          margin: "20px auto",
-          padding: "0 20px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "12px",
-        }}
-      >
-        <span>👤 {user.email}</span>
-
-        <button type="button" onClick={handleLogout}>
-          로그아웃
-        </button>
-      </header>
-
-      {error && <p role="alert">{error}</p>}
-
-      <App user={user} />
-    </>
-  );
+  return <App user={user} />
 }
-
-export default AuthGate;
