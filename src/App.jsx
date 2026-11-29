@@ -16,9 +16,10 @@ import { expenseRepository } from './repositories/expenseRepository'
 import { budgetRepository } from './repositories/budgetRepository'
 import { sortExpenses } from './strategies/expenseSortStrategies'
 import { BudgetMonitor, BudgetStatusObserver, BudgetAdviceObserver } from './patterns/budgetMonitor'
+import { appConfigManager } from './patterns/appConfigManager'
 import './App.css'
 
-const DEFAULT_BUDGET = 300000
+const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
 const CATEGORY_META = {
   식비: { icon: Utensils, color: '#E69475', bg: '#FFF0E9' },
   카페: { icon: Coffee, color: '#9074CC', bg: '#F0EAFF' },
@@ -49,7 +50,7 @@ function shiftMonth(monthKey, offset) {
   return `${result.getFullYear()}-${String(result.getMonth() + 1).padStart(2, '0')}`
 }
 
-const won = (number) => `${Number(number || 0).toLocaleString('ko-KR')}원`
+const won = (number) => appConfigManager.formatWon(Number(number || 0))
 const shortWon = (number) =>
   Number(number) >= 10000
     ? `${(Number(number) / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`

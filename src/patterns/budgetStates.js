@@ -1,3 +1,8 @@
+import { appConfigManager } from './appConfigManager.js'
+
+const WARNING_PERCENT = appConfigManager.getWarningThreshold() * 100
+const LIMIT_PERCENT = appConfigManager.getLimitThreshold() * 100
+
 /**
  * State 패턴: 예산 사용률에 따라 '안정 → 주의 → 한도 도달' 상태를 전환한다.
  * App.jsx는 임계값 판단을 직접 하지 않고 Context에 위임한다.
@@ -6,8 +11,8 @@ class HealthyState {
   name = 'good'
 
   transition(percent) {
-    if (percent >= 100) return new ExceededState()
-    if (percent >= 70) return new WarningState()
+    if (percent >= LIMIT_PERCENT) return new ExceededState()
+    if (percent >= WARNING_PERCENT) return new WarningState()
     return this
   }
 
@@ -24,8 +29,8 @@ class WarningState {
   name = 'warning'
 
   transition(percent) {
-    if (percent >= 100) return new ExceededState()
-    if (percent < 70) return new HealthyState()
+    if (percent >= LIMIT_PERCENT) return new ExceededState()
+    if (percent < WARNING_PERCENT) return new HealthyState()
     return this
   }
 
@@ -42,8 +47,8 @@ class ExceededState {
   name = 'over'
 
   transition(percent) {
-    if (percent < 70) return new HealthyState()
-    if (percent < 100) return new WarningState()
+    if (percent < WARNING_PERCENT) return new HealthyState()
+    if (percent < LIMIT_PERCENT) return new WarningState()
     return this
   }
 
