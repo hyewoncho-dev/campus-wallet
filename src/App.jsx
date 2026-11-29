@@ -15,6 +15,7 @@ import { auth } from './firebase/config'
 import { expenseRepository } from './repositories/expenseRepository'
 import { budgetRepository } from './repositories/budgetRepository'
 import { sortExpenses } from './strategies/expenseSortStrategies'
+import { BudgetMonitor, BudgetStatusObserver, BudgetAdviceObserver } from './patterns/budgetMonitor'
 import './App.css'
 
 const DEFAULT_BUDGET = 300000
@@ -125,6 +126,22 @@ function App({ user }) {
   const [budgetSaving, setBudgetSaving] = useState(false)
   const [budgetError, setBudgetError] = useState('')
 
+  // Observer: 월별 예산 정보를 구독하는 두 화면 요소
+  const budgetMonitor = useMemo(() => new BudgetMonitor(), [user.uid])
+  const [budgetNotice, setBudgetNotice] = useState(null)
+  const [budgetAdvice, setBudgetAdvice] = useState('')
+
+  useEffect(() => {
+    const statusObserver = new BudgetStatusObserver(setBudgetNotice)
+    const adviceObserver = new BudgetAdviceObserver(setBudgetAdvice)
+    budgetMonitor.register(statusObserver)
+    budgetMonitor.register(adviceObserver)
+    return () => {
+      budgetMonitor.unregister(statusObserver)
+      budgetMonitor.unregister(adviceObserver)
+    }
+  }, [budgetMonitor])
+
   useEffect(() => {
     let alive = true
     const load = async () => {
@@ -181,9 +198,15 @@ function App({ user }) {
   const remainingBudget = monthlyBudget - totalExpense
   const usedPercent = monthlyBudget > 0 ? Math.round((totalExpense / monthlyBudget) * 100) : 0
   const ringPercent = Math.max(0, Math.min(100, usedPercent))
-  const budgetState = usedPercent >= 100 ? 'over' : usedPercent >= 70 ? 'warning' : 'good'
-  const budgetLabel = budgetState === 'over' ? '예산 초과 주의!' :
-    budgetState === 'warning' ? '예산이 얼마 남지 않았어요' : '좋은 소비 습관이에요!'
+  // State 패턴 결과를 Observer의 통지로 전달받아 UI에 사용한다.
+  const budgetState = budgetNotice?.status ?? 'good'
+  const budgetLabel = budgetNotice?.title ?? '좋은 소비 습관이에요!'
+
+  useEffect(() => {
+    if (!loading && !loadError) {
+      budgetMonitor.setBudget({ month: selectedMonth, budget: monthlyBudget, spent: totalExpense })
+    }
+  }, [budgetMonitor, selectedMonth, monthlyBudget, totalExpense, loading, loadError])
 
   const categoryData = useMemo(() => CATEGORIES.map((name) => ({
     name,
@@ -551,6 +574,15 @@ function App({ user }) {
                         <div className="cw-ring-center"><strong>{usedPercent}%</strong><span>예산 사용</span></div>
                       </div>
                       <span className="cw-hero-spark" aria-hidden="true">✿</span>
+                    </section>
+
+                    <section className={`cw-budget-alert cw-budget-alert--${budgetState}`} role="status" aria-live="polite" aria-label="예산 상태 알림">
+                      <div className="cw-budget-alert-heading">
+                        {budgetState === 'good' ? <CircleCheck size={20} /> : <AlertCircle size={20} />}
+                        <strong>{budgetLabel}</strong>
+                        <span className="cw-budget-alert-percent">사용률 {usedPercent}%</span>
+                      </div>
+                      <p>{budgetAdvice || '이번 달 예산과 지출을 분석하고 있어요.'}</p>
                     </section>
 
                     {editingBudget && <form className="cw-budget-editor cw-panel" onSubmit={saveBudget}>

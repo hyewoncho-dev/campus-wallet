@@ -262,3 +262,19 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .cw-view-switch { width: 100%; }
   .cw-view-switch button { flex: 1; }
 }
+
+
+/* Observer + State 패턴: 예산 상태별 알림 카드 */
+.cw-budget-alert { background: #eff8f0; border: 1px solid #d8ebdb; border-radius: 19px; padding: 17px 21px; margin: -2px 0 17px; color: #467557; }
+.cw-budget-alert-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.cw-budget-alert-heading strong { font-size: 14px; font-weight: 900; }
+.cw-budget-alert-percent { margin-left: auto; border-radius: 30px; background: #ffffffb8; padding: 5px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.cw-budget-alert p { margin: 8px 0 0 29px; font-size: 12px; line-height: 1.6; font-weight: 600; }
+.cw-budget-alert--warning { background: #fff8e9; border-color: #f2e0b8; color: #9e7139; }
+.cw-budget-alert--over { background: #fff0ed; border-color: #f2d2c9; color: #c46a5d; }
+@media (max-width: 520px) {
+  .cw-budget-alert { padding: 15px 14px; border-radius: 15px; }
+  .cw-budget-alert-heading strong { font-size: 12px; }
+  .cw-budget-alert-percent { font-size: 10px; }
+  .cw-budget-alert p { margin-left: 0; font-size: 11px; }
+}
