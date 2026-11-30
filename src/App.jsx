@@ -18,7 +18,11 @@ import { sortExpenses } from './strategies/expenseSortStrategies'
 import { BudgetMonitor, BudgetStatusObserver, BudgetAdviceObserver } from './patterns/budgetMonitor'
 import { appConfigManager } from './patterns/appConfigManager'
 import { createExpenseRecord } from './patterns/expenseFactory'
+import { ExpenseRepositoryAdapter } from './patterns/expenseRepositoryAdapter'
 import './App.css'
+
+// Adapter: 기존 Firestore Repository의 메서드와 데이터를 UI 인터페이스로 변환
+const expenseAdapter = new ExpenseRepositoryAdapter(expenseRepository)
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
 const CATEGORY_META = {
@@ -153,7 +157,7 @@ function App({ user }) {
       setBudgets({})
       try {
         const [items, limits] = await Promise.all([
-          expenseRepository.getAll(user.uid),
+          expenseAdapter.list(user.uid),
           budgetRepository.getAll(user.uid),
         ])
         if (alive) {
@@ -366,14 +370,14 @@ function App({ user }) {
     setFormError('')
     try {
       if (editingId) {
-        await expenseRepository.update(user.uid, editingId, item)
+        const updatedExpense = await expenseAdapter.edit(user.uid, editingId, item)
         setExpenses((before) => before.map((expense) =>
-          expense.id === editingId ? { ...expense, ...item } : expense
+          expense.id === editingId ? updatedExpense : expense
         ))
         setFeedback('지출 내역을 수정했어요.')
       } else {
-        const id = await expenseRepository.add(user.uid, item)
-        setExpenses((before) => [{ id, ...item }, ...before])
+        const createdExpense = await expenseAdapter.create(user.uid, item)
+        setExpenses((before) => [createdExpense, ...before])
         setFeedback('새로운 지출을 저장했어요.')
       }
       setShowForm(false)
@@ -390,7 +394,7 @@ function App({ user }) {
     if (saving || deletingId !== null || loading) return
     setDeletingId(id)
     try {
-      await expenseRepository.remove(user.uid, id)
+      await expenseAdapter.delete(user.uid, id)
       setExpenses((before) => before.filter((expense) => expense.id !== id))
       setFeedback('지출 내역을 삭제했어요.')
       if (editingId === id) {
