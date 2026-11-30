@@ -17,6 +17,7 @@ import { budgetRepository } from './repositories/budgetRepository'
 import { sortExpenses } from './strategies/expenseSortStrategies'
 import { BudgetMonitor, BudgetStatusObserver, BudgetAdviceObserver } from './patterns/budgetMonitor'
 import { appConfigManager } from './patterns/appConfigManager'
+import { createExpenseRecord } from './patterns/expenseFactory'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -354,7 +355,13 @@ function App({ user }) {
       setFormError('현재 선택한 월의 날짜를 입력해 주세요.')
       return
     }
-    const item = { amount: number, category, description: description.trim(), date: expenseDate }
+    // Factory Method: 카테고리에 맞는 지출 객체 생성 후 저장용 데이터로 변환
+    const item = createExpenseRecord({
+      amount: number,
+      category,
+      description: description.trim(),
+      date: expenseDate,
+    })
     setSaving(true)
     setFormError('')
     try {
