@@ -20,6 +20,8 @@ import { walletCommandInvoker } from './services/walletCommandService'
 import { AddExpenseCommand, EditExpenseCommand, DeleteExpenseCommand, SaveBudgetCommand } from './patterns/walletCommands'
 import HistoryFilters from './components/HistoryFilters'
 import { filterHistoryExpenses, createExpenseCsv } from './utils/expenseHistory'
+import { calculateDailySpendingGuide } from './utils/dailySpending'
+import DailySpendingGuide from './components/DailySpendingGuide'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -226,6 +228,9 @@ function App({ user }) {
   const monthlyBudget = budgets[selectedMonth] ?? DEFAULT_BUDGET
   const totalExpense = monthlyExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
   const remainingBudget = monthlyBudget - totalExpense
+  const dailySpendingGuide = calculateDailySpendingGuide({
+    monthKey: selectedMonth, budget: monthlyBudget, spent: totalExpense, today,
+  })
   const usedPercent = monthlyBudget > 0 ? Math.round((totalExpense / monthlyBudget) * 100) : 0
   const ringPercent = Math.max(0, Math.min(100, usedPercent))
   // State 패턴 결과를 Observer의 통지로 전달받아 UI에 사용한다.
@@ -638,6 +643,8 @@ function App({ user }) {
                       <div className="cw-stat-card cw-stat-spent"><span className="cw-stat-icon"><ArrowUpRight size={20} /></span><span>이번 달 지출</span><strong>{won(totalExpense)}</strong><small>이번 달에 사용한 금액</small></div>
                       <div className="cw-stat-card cw-stat-remain"><span className="cw-stat-icon"><PiggyBank size={20} /></span><span>남은 예산</span><strong>{won(remainingBudget)}</strong><small>{remainingBudget < 0 ? '예산을 초과했어요' : '아직 사용할 수 있는 금액'}</small></div>
                     </section>
+
+                    <DailySpendingGuide guide={dailySpendingGuide} formatWon={won} />
 
                     <div className="cw-two-col">
                       <section className="cw-panel cw-graph-panel"><div className="cw-section-heading"><div><span className="cw-eyebrow">WEEKLY SPENDING</span><h3>주차별 지출 흐름</h3></div><span className="cw-heading-icon"><TrendingUp size={18} /></span></div>{weeklyChart}</section>

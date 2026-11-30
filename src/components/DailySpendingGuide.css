@@ -1,0 +1,20 @@
+.cw-daily-plan {
+  margin-bottom: 22px;
+  border: 1px solid #ecede4;
+  background: linear-gradient(110deg, #fffefa 0%, #f1f8f0 100%);
+}
+.cw-daily-plan__heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cw-daily-plan__tag { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: #e4f2e3; color: #4d805a; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cw-daily-plan__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); gap: 20px; align-items: center; }
+.cw-daily-plan h3 { margin: 0 0 6px; color: #44534a; font-size: 16px; }
+.cw-daily-plan__amount { display: block; font-size: clamp(25px, 4vw, 34px); line-height: 1.35; font-weight: 800; color: #3f7550; overflow-wrap: anywhere; }
+.cw-daily-plan__description { margin: 8px 0 0; font-size: 13px; line-height: 1.65; color: #69766b; }
+.cw-daily-plan__details { display: grid; gap: 8px; }
+.cw-daily-plan__details > div { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid #e9ede5; border-radius: 13px; background: rgba(255,255,255,.85); color: #65736b; font-size: 13px; }
+.cw-daily-plan__details b { margin-left: auto; color: #354b3c; white-space: nowrap; font-size: 14px; }
+.cw-daily-plan__details b.cw-daily-plan__over { color: #d66c64; }
+.cw-daily-plan__footnote { margin: 14px 0 0; font-size: 11px; color: #849084; }
+@media (max-width: 680px) {
+  .cw-daily-plan__grid { grid-template-columns: 1fr; gap: 14px; }
+  .cw-daily-plan__heading { flex-wrap: wrap; }
+}
