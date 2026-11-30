@@ -23,6 +23,8 @@ import { filterHistoryExpenses, createExpenseCsv } from './utils/expenseHistory'
 import { calculateDailySpendingGuide } from './utils/dailySpending'
 import DailySpendingGuide from './components/DailySpendingGuide'
 import RecurringExpensePanel from './components/RecurringExpensePanel'
+import SpendingInsights from './components/SpendingInsights'
+import { analyzeSpendingInsights } from './utils/spendingInsights'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -232,6 +234,9 @@ function App({ user }) {
   const dailySpendingGuide = calculateDailySpendingGuide({
     monthKey: selectedMonth, budget: monthlyBudget, spent: totalExpense, today,
   })
+  const spendingInsights = useMemo(() => analyzeSpendingInsights({
+    expenses: monthlyExpenses, monthKey: selectedMonth, budget: monthlyBudget,
+  }), [monthlyExpenses, selectedMonth, monthlyBudget])
   const usedPercent = monthlyBudget > 0 ? Math.round((totalExpense / monthlyBudget) * 100) : 0
   const ringPercent = Math.max(0, Math.min(100, usedPercent))
   // State 패턴 결과를 Observer의 통지로 전달받아 UI에 사용한다.
@@ -686,6 +691,7 @@ function App({ user }) {
                 {activeTab === 'analytics' && (
                   <>
                     <section className="cw-analytics-summary"><div><span>이번 달 총지출</span><strong>{won(totalExpense)}</strong><small>{month}월 소비 리포트</small></div><span className="cw-analytics-illustration" aria-hidden="true">📊</span></section>
+                    <SpendingInsights insight={spendingInsights} formatWon={won} />
                     {sixMonthChart}
                     <div className="cw-two-col">
                       <section className="cw-panel cw-graph-panel"><div className="cw-section-heading"><div><span className="cw-eyebrow">MONTHLY OVERVIEW</span><h3>주차별 지출</h3></div></div>{weeklyChart}</section>
