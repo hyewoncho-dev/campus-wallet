@@ -1,0 +1,27 @@
+.cw-recurring-panel{margin-bottom:20px;padding:22px 24px;background:linear-gradient(125deg,#fffdf8,#f5fbf5)}
+.cw-recurring-heading{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.cw-recurring-heading-title{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.cw-recurring-heading-title h3{font-size:18px;margin:2px 0 5px;color:#324636}
+.cw-recurring-heading-title p{font-size:13px;color:#7c8c80;margin:0;line-height:1.6}
+.cw-recurring-icon{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:16px;background:#e6f4e8;color:#659a75}
+.cw-recurring-toggle{background:#e5f1e5;border:1px solid #d4e6d6;border-radius:12px;color:#3f7450;font-weight:700;padding:11px 15px;cursor:pointer}
+.cw-recurring-toggle:hover{background:#d9eadc}
+.cw-recurring-body{padding-top:18px}
+.cw-recurring-subtitle{font-size:13px;color:#778578;line-height:1.6;margin:0 0 14px}
+.cw-recurring-empty{background:#fff;border:1px dashed #dce8de;padding:20px;border-radius:14px;color:#718374;font-size:13px}
+.cw-recurring-items{display:grid;gap:8px;max-height:350px;overflow:auto}
+.cw-recurring-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6eee5;border-radius:13px;padding:12px 13px;cursor:pointer}
+.cw-recurring-item input{width:17px;height:17px;accent-color:#7da985;flex-shrink:0}
+.cw-recurring-item-content{display:grid;flex:1;min-width:0;gap:3px}
+.cw-recurring-item-content strong{color:#354336;font-size:14px;overflow-wrap:anywhere}
+.cw-recurring-item-content small{color:#8d9b91;font-size:12px}
+.cw-recurring-item-right{display:grid;gap:2px;justify-items:end}
+.cw-recurring-item-right strong{font-size:14px;color:#44574c;white-space:nowrap}
+.cw-recurring-item-right small{display:flex;align-items:center;gap:3px;font-size:11px;color:#78a380}
+.cw-recurring-done{opacity:.65;cursor:default}
+.cw-recurring-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cw-recurring-all{border:1px solid #d8e6da;color:#687a6c;background:#fff;border-radius:10px;padding:10px;font-size:13px;cursor:pointer}
+.cw-recurring-actions .cw-primary-btn{font-size:13px;padding:11px 16px}
+.cw-recurring-error{color:#bd5545;display:flex;align-items:center;gap:6px;font-size:13px}
+.cw-recurring-tip{font-size:12px;color:#8a978e;line-height:1.6;margin:12px 0 0}
+@media(max-width:600px){.cw-recurring-panel{padding:18px}.cw-recurring-heading-title p{font-size:12px}.cw-recurring-toggle{margin-left:56px}.cw-recurring-actions .cw-primary-btn{width:100%}}

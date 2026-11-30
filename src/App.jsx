@@ -22,6 +22,7 @@ import HistoryFilters from './components/HistoryFilters'
 import { filterHistoryExpenses, createExpenseCsv } from './utils/expenseHistory'
 import { calculateDailySpendingGuide } from './utils/dailySpending'
 import DailySpendingGuide from './components/DailySpendingGuide'
+import RecurringExpensePanel from './components/RecurringExpensePanel'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -444,6 +445,32 @@ function App({ user }) {
     }
   }
 
+  // 지난달 지출을 사용자가 선택했을 때만 이번 달에 복사한다.
+  // 기존 Firestore 지출 경로와 8종 패턴의 저장 흐름을 그대로 사용한다.
+  const addRecurringExpenses = async (records) => {
+    let savedCount = 0
+    for (const input of records) {
+      try {
+        const saved = await walletCommandInvoker.execute(new AddExpenseCommand({
+          userId: user.uid,
+          input,
+        }))
+        setExpenses((before) => [saved, ...before])
+        savedCount += 1
+      } catch (error) {
+        console.error('고정 지출 복사 실패:', error)
+        if (savedCount > 0) {
+          setFeedback(`${savedCount}건은 저장됐지만 나머지는 저장하지 못했어요. 저장된 내역을 확인해 주세요.`)
+        }
+        throw new Error(savedCount > 0
+          ? `${savedCount}건 저장 후 문제가 발생했어요. 중복을 피하려면 새로고침 후 다시 확인해 주세요.`
+          : '저장하지 못했어요. Firebase 연결을 확인하고 다시 시도해 주세요.')
+      }
+    }
+    setFeedback(`반복 지출 ${savedCount}건을 ${selectedMonth}에 저장했어요.`)
+    return savedCount
+  }
+
   const navigate = (key) => {
     if (key === 'add') openAdd()
     else setActiveTab(key)
@@ -672,6 +699,8 @@ function App({ user }) {
 
                 {activeTab === 'history' && (
                   <>
+                    <RecurringExpensePanel monthKey={selectedMonth} expenses={expenses}
+                      onApply={addRecurringExpenses} disabled={loading || Boolean(loadError) || saving || deletingId !== null} />
                     <div className="cw-history-toolbar">
                       <div className="cw-view-switch" role="group" aria-label="지출 내역 보기 방식">
                         <button type="button" className={historyView === 'list' ? 'is-active' : ''} aria-pressed={historyView === 'list'} onClick={() => setHistoryView('list')}><ReceiptText size={16} /> 목록 보기</button>
