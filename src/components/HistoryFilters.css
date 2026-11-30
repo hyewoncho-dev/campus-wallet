@@ -1,0 +1,28 @@
+/* 내역 탭 전용 검색/필터. 기존 대시보드와 달력 스타일에는 영향을 주지 않는다. */
+.cw-history-filters { display: flex; flex-direction: column; gap: 13px; padding: 2px 0 20px; }
+.cw-history-filter-top { display: flex; align-items: stretch; gap: 10px; }
+.cw-history-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: #f8faf6; color: #83a08b; border: 1px solid #e2eae0; border-radius: 14px; padding: 0 13px; }
+.cw-history-search:focus-within { border-color: #8fbe98; box-shadow: 0 0 0 3px #a5cdaa36; }
+.cw-history-search input { min-width: 0; flex: 1; border: 0; background: transparent; color: #355242; padding: 12px 2px; font-size: 13px; outline: none; }
+.cw-history-search input::placeholder { color: #9fac9f; }
+.cw-history-search input:focus-visible { outline: none; }
+.cw-history-export { display: inline-flex; gap: 7px; align-items: center; justify-content: center; white-space: nowrap; border: 1px solid #cce1cd; color: #4b8662; background: #eff7ee; border-radius: 13px; padding: 0 14px; font-size: 12px; font-weight: 900; }
+.cw-history-export:not(:disabled):hover { background: #e0f1e1; }
+.cw-history-categories { display: flex; flex-wrap: wrap; gap: 7px; }
+.cw-history-categories button { padding: 8px 13px; font-size: 12px; font-weight: 800; border: 1px solid #e6ede3; background: #fff; color: #79917e; border-radius: 999px; }
+.cw-history-categories button:hover { background: #f3f8ef; }
+.cw-history-categories button.is-active { color: #477b55; border-color: #b9daba; background: #e7f4e4; }
+.cw-history-filter-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #829487; font-size: 12px; }
+.cw-history-filter-summary strong { color: #46785a; font-weight: 900; }
+.cw-history-filter-summary button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 0; border: 0; background: transparent; color: #7b9d81; font-size: 12px; font-weight: 800; }
+.cw-no-match { min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; gap: 7px; text-align: center; }
+.cw-no-match > span { font-size: 28px; }
+.cw-no-match strong { font-size: 14px; color: #6d836e; }
+.cw-no-match p { margin: 0; font-size: 12px; color: #9eada0; }
+.cw-no-match button { margin-top: 7px; border: 0; border-radius: 11px; background: #e7f4e4; color: #4c845a; padding: 9px 14px; font-weight: 800; font-size: 12px; }
+@media (max-width: 480px) {
+  .cw-history-filter-top { flex-wrap: wrap; }
+  .cw-history-search { flex-basis: 100%; min-height: 44px; }
+  .cw-history-export { padding: 10px 13px; }
+  .cw-history-categories button { padding: 8px 11px; }
+}

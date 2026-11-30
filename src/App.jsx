@@ -18,6 +18,8 @@ import { appConfigManager } from './patterns/appConfigManager'
 import { walletService } from './services/walletService'
 import { walletCommandInvoker } from './services/walletCommandService'
 import { AddExpenseCommand, EditExpenseCommand, DeleteExpenseCommand, SaveBudgetCommand } from './patterns/walletCommands'
+import HistoryFilters from './components/HistoryFilters'
+import { filterHistoryExpenses, createExpenseCsv } from './utils/expenseHistory'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -105,6 +107,8 @@ function App({ user }) {
   const [selectedMonth, setSelectedMonth] = useState(today.slice(0, 7))
   const [activeTab, setActiveTab] = useState('home')
   const [sortOrder, setSortOrder] = useState('newest')
+  const [historySearch, setHistorySearch] = useState('')
+  const [historyCategory, setHistoryCategory] = useState('전체')
   const [historyView, setHistoryView] = useState('list')
   const [selectedDay, setSelectedDay] = useState(null)
   const [expenses, setExpenses] = useState([])
@@ -192,6 +196,32 @@ function App({ user }) {
   const latestExpenses = useMemo(() =>
     sortExpenses(monthlyExpenses, 'newest').slice(0, 4),
   [monthlyExpenses])
+
+  // 내역 탭 필터는 화면에 보이는 목록에만 적용한다. 예산/그래프 집계는 전체 월별 지출을 유지한다.
+  const filteredHistoryExpenses = useMemo(() => filterHistoryExpenses(monthlyExpenses, {
+    query: historySearch,
+    category: historyCategory,
+  }), [monthlyExpenses, historySearch, historyCategory])
+  const filteredHistoryTotal = filteredHistoryExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
+
+  const resetHistoryFilters = () => {
+    setHistorySearch('')
+    setHistoryCategory('전체')
+  }
+
+  const exportHistoryCsv = () => {
+    if (filteredHistoryExpenses.length === 0) return
+    const csv = createExpenseCsv(filteredHistoryExpenses)
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `CampusWallet_${selectedMonth}_지출내역.csv`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
 
   const monthlyBudget = budgets[selectedMonth] ?? DEFAULT_BUDGET
   const totalExpense = monthlyExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
@@ -307,6 +337,7 @@ function App({ user }) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(nextMonth)) return
     setSelectedMonth(nextMonth)
     setSelectedDay(null)
+    resetHistoryFilters()
     setEditingBudget(false)
     setBudgetError('')
     setFeedback('')
@@ -642,7 +673,26 @@ function App({ user }) {
                       {historyView === 'list' && <label className="cw-sort-label">정렬 방식 <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="newest">최신 날짜순</option><option value="oldest">오래된 날짜순</option><option value="highest">금액 높은 순</option><option value="lowest">금액 낮은 순</option></select></label>}
                     </div>
                     {historyView === 'calendar' ? calendarView :
-                      <section className="cw-panel cw-history-panel cw-full-history"><div className="cw-section-heading cw-history-heading"><div><span className="cw-eyebrow">TRANSACTIONS</span><h3>{month}월 지출 내역 <span className="cw-count">{monthlyExpenses.length}</span></h3></div></div>{transactions(monthlyExpenses)}</section>}
+                      <section className="cw-panel cw-history-panel cw-full-history">
+                        <div className="cw-section-heading cw-history-heading">
+                          <div><span className="cw-eyebrow">TRANSACTIONS</span><h3>{month}월 지출 내역 <span className="cw-count">{filteredHistoryExpenses.length}</span></h3></div>
+                        </div>
+                        <HistoryFilters
+                          query={historySearch}
+                          onQueryChange={setHistorySearch}
+                          category={historyCategory}
+                          onCategoryChange={setHistoryCategory}
+                          categories={CATEGORIES}
+                          totalCount={monthlyExpenses.length}
+                          resultsCount={filteredHistoryExpenses.length}
+                          filteredTotal={filteredHistoryTotal}
+                          onReset={resetHistoryFilters}
+                          onExport={exportHistoryCsv}
+                        />
+                        {filteredHistoryExpenses.length === 0 && monthlyExpenses.length > 0
+                          ? <div className="cw-no-match" role="status"><span aria-hidden="true">🔎</span><strong>조건에 맞는 지출이 없어요</strong><p>다른 검색어를 입력하거나 필터를 초기화해 보세요.</p><button type="button" onClick={resetHistoryFilters}>필터 초기화</button></div>
+                          : transactions(filteredHistoryExpenses)}
+                      </section>}
                   </>
                 )}
               </>
