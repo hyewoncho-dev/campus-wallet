@@ -12,17 +12,11 @@ import {
 } from 'lucide-react'
 import { signOut } from 'firebase/auth'
 import { auth } from './firebase/config'
-import { expenseRepository } from './repositories/expenseRepository'
-import { budgetRepository } from './repositories/budgetRepository'
 import { sortExpenses } from './strategies/expenseSortStrategies'
 import { BudgetMonitor, BudgetStatusObserver, BudgetAdviceObserver } from './patterns/budgetMonitor'
 import { appConfigManager } from './patterns/appConfigManager'
-import { createExpenseRecord } from './patterns/expenseFactory'
-import { ExpenseRepositoryAdapter } from './patterns/expenseRepositoryAdapter'
+import { walletService } from './services/walletService'
 import './App.css'
-
-// Adapter: 기존 Firestore Repository의 메서드와 데이터를 UI 인터페이스로 변환
-const expenseAdapter = new ExpenseRepositoryAdapter(expenseRepository)
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
 const CATEGORY_META = {
@@ -156,10 +150,8 @@ function App({ user }) {
       setExpenses([])
       setBudgets({})
       try {
-        const [items, limits] = await Promise.all([
-          expenseAdapter.list(user.uid),
-          budgetRepository.getAll(user.uid),
-        ])
+        // Facade: 하나의 호출로 지출과 예산을 함께 불러온다.
+        const { expenses: items, budgets: limits } = await walletService.loadWallet(user.uid)
         if (alive) {
           setExpenses(items)
           setBudgets(limits)
@@ -331,7 +323,7 @@ function App({ user }) {
     setBudgetSaving(true)
     setBudgetError('')
     try {
-      await budgetRepository.save(user.uid, selectedMonth, value)
+      await walletService.saveBudget(user.uid, selectedMonth, value)
       setBudgets((before) => ({ ...before, [selectedMonth]: value }))
       setEditingBudget(false)
       setFeedback('월별 예산을 저장했어요.')
@@ -359,25 +351,24 @@ function App({ user }) {
       setFormError('현재 선택한 월의 날짜를 입력해 주세요.')
       return
     }
-    // Factory Method: 카테고리에 맞는 지출 객체 생성 후 저장용 데이터로 변환
-    const item = createExpenseRecord({
+    const input = {
       amount: number,
       category,
       description: description.trim(),
       date: expenseDate,
-    })
+    }
     setSaving(true)
     setFormError('')
     try {
+      // Facade가 Factory Method -> Adapter -> Firestore 저장을 통합한다.
+      const savedExpense = await walletService.saveExpense(user.uid, input, editingId)
       if (editingId) {
-        const updatedExpense = await expenseAdapter.edit(user.uid, editingId, item)
         setExpenses((before) => before.map((expense) =>
-          expense.id === editingId ? updatedExpense : expense
+          expense.id === editingId ? savedExpense : expense
         ))
         setFeedback('지출 내역을 수정했어요.')
       } else {
-        const createdExpense = await expenseAdapter.create(user.uid, item)
-        setExpenses((before) => [createdExpense, ...before])
+        setExpenses((before) => [savedExpense, ...before])
         setFeedback('새로운 지출을 저장했어요.')
       }
       setShowForm(false)
@@ -394,7 +385,7 @@ function App({ user }) {
     if (saving || deletingId !== null || loading) return
     setDeletingId(id)
     try {
-      await expenseAdapter.delete(user.uid, id)
+      await walletService.removeExpense(user.uid, id)
       setExpenses((before) => before.filter((expense) => expense.id !== id))
       setFeedback('지출 내역을 삭제했어요.')
       if (editingId === id) {
