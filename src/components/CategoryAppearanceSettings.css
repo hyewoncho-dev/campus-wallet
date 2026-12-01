@@ -1,0 +1,40 @@
+.cap-panel { color: #334738; display: flex; flex-direction: column; gap: 16px; }
+.cap-heading { display: flex; align-items: center; gap: 14px; padding: 22px 25px; background: linear-gradient(125deg,#eaf6e9,#fff6e8); border: 1px solid #e2eddd; border-radius: 22px; }
+.cap-heading-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 16px; background: #fff; color: #6b9a76; }
+.cap-heading h2 { margin: 0 0 5px; font-size: 19px; font-weight: 900; }
+.cap-heading p { color: #7f9384; font-size: 13px; margin: 0; line-height: 1.6; }
+.cap-tip,.cap-info { background: #f5f9f1; border: 1px solid #e5edde; border-radius: 12px; padding: 12px 15px; color: #678070; font-size: 13px; line-height: 1.6; margin: 0; }
+.cap-error { background: #fff1ee; border: 1px solid #f4cbc2; border-radius: 12px; padding: 11px 13px; color: #b24d46; font-size: 13px; line-height: 1.5; margin: 8px 0; }
+.cap-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.cap-card { background: #fff; border: 1px solid #e8eee5; border-radius: 20px; padding: 19px; box-shadow: 0 4px 18px #344b2709; min-width: 0; }
+.cap-card-title { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.cap-icon-preview { flex: 0 0 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; }
+.cap-card-title strong { display: block; color: #2a4431; font-size: 16px; font-weight: 900; }
+.cap-card-title small { display: block; margin-top: 4px; color: #8b9c90; font-size: 11px; line-height: 1.6; }
+.cap-field-label { font-weight: 800; font-size: 12px; margin: 10px 0; }
+.cap-color-list { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+.cap-color-choice,.cap-icon-choice { display: flex; align-items: center; justify-content: center; flex-direction: column; border: 1.5px solid transparent; background: transparent; min-width: 0; cursor: pointer; border-radius: 12px; gap: 5px; color: #758779; padding: 6px 2px; }
+.cap-color-choice:hover,.cap-icon-choice:hover { background: #f3f8f0; }
+.cap-color-choice.is-selected,.cap-icon-choice.is-selected { background: #edf6e8; border-color: #9ec79f; color: #3f7e56; }
+.cap-color-choice span { width: 23px; height: 23px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0000000c; }
+.cap-color-choice small,.cap-icon-choice small { font-size: 10px; line-height: 1.3; font-weight: 700; text-align: center; word-break: keep-all; }
+.cap-icon-list { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.cap-icon-choice { padding: 8px 2px; }
+.cap-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 0 0; }
+.cap-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 13px; font-size: 13px; font-weight: 800; padding: 12px 16px; cursor: pointer; }
+.cap-reset { background: #fff; border: 1px solid #dbe5d8; color: #69806d; }
+.cap-save { background: #71a97c; color: white; border: 1px solid #71a97c; }
+.cap-footer button:disabled,.cap-card button:disabled { opacity: .55; cursor: wait; }
+.cap-notice { background: #eef8e8; color: #56825d; border-radius: 12px; padding: 12px; margin: 12px 0 0; font-size: 13px; font-weight: 700; }
+.cap-panel button:focus-visible { outline: 3px solid #7bad91; outline-offset: 2px; }
+@media (max-width: 900px) { .cap-categories { grid-template-columns: 1fr; } }
+@media (max-width: 820px) {
+  .cap-heading { padding: 17px; }
+  .cap-card { padding: 14px; }
+  .cap-footer { align-items: stretch; flex-direction: column-reverse; }
+  .cap-footer button { width: 100%; }
+  /* 기존 모바일 메뉴에 '꾸미기' 메뉴가 추가되어도 작은 화면에서 잘리지 않도록 조절 */
+  .cw-bottom-nav { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 0; padding-left: 5px; padding-right: 5px; }
+  .cw-bottom-nav button { min-width: 0; width: auto; font-size: 9px; padding-left: 0; padding-right: 0; }
+  .cw-bottom-nav .cw-bottom-add { width: 41px; height: 43px; justify-self: center; }
+}

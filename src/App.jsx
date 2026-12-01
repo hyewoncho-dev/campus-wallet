@@ -8,7 +8,7 @@ import {
   Plus, CalendarDays, LogOut, ArrowUpRight,
   Pencil, Trash2, X, Utensils, Coffee, BusFront,
   ShoppingBag, Shapes, Sparkles, CircleCheck, PiggyBank,
-  ChevronLeft, ChevronRight, TrendingUp, AlertCircle, CalendarRange, Calculator,
+  ChevronLeft, ChevronRight, TrendingUp, AlertCircle, CalendarRange, Calculator, Palette,
 } from 'lucide-react'
 import { signOut } from 'firebase/auth'
 import { auth } from './firebase/config'
@@ -31,6 +31,10 @@ import './App.css'
 import BillSplitCalculator from './components/BillSplitCalculator'
 import './components/BillSplitCalculator.css'
 import LivingExpenseCalendar from './components/LivingExpenseCalendar'
+import CategoryAppearanceSettings, { CATEGORY_ICON_COMPONENTS } from './components/CategoryAppearanceSettings'
+import { resolveCategoryVisual } from './utils/categoryAppearance'
+import { categoryAppearanceRepository } from './services/categoryAppearanceRepository'
+import './components/CategoryAppearanceSettings.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
 const CATEGORY_META = {
@@ -48,6 +52,7 @@ const NAV_ITEMS = [
   { key: 'history', label: '내역', icon: ReceiptText },
   { key: 'calendar', label: '일정', icon: CalendarRange },
   { key: 'settlement', label: '정산', icon: Calculator },
+  { key: 'appearance', label: '꾸미기', icon: Palette },
 ]
 
 function getLocalToday() {
@@ -71,7 +76,7 @@ const shortWon = (number) =>
     ? `${(Number(number) / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
     : Number(number).toLocaleString('ko-KR')
 
-function TransactionList({ items, onEdit, onDelete, onAdd, deletingId, disabled }) {
+function TransactionList({ items, onEdit, onDelete, onAdd, deletingId, disabled, categoryMeta = CATEGORY_META }) {
   if (items.length === 0) {
     return (
       <div className="cw-empty cw-empty-friendly" role="status">
@@ -88,7 +93,7 @@ function TransactionList({ items, onEdit, onDelete, onAdd, deletingId, disabled 
   return (
     <div className="cw-transactions">
       {items.map((expense) => {
-        const meta = CATEGORY_META[expense.category] || CATEGORY_META.기타
+        const meta = categoryMeta[expense.category] || categoryMeta.기타
         const Icon = meta.icon
         return (
           <div className="cw-transaction" key={expense.id}>
@@ -134,6 +139,19 @@ function App({ user }) {
   const [deletingId, setDeletingId] = useState(null)
   const [feedback, setFeedback] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [categoryPreferences, setCategoryPreferences] = useState({})
+  const [appearanceLoading, setAppearanceLoading] = useState(true)
+  const [appearanceError, setAppearanceError] = useState('')
+
+  // 선택한 아이콘과 색상만 바꾸며 원래 카테고리 이름과 지출 데이터는 보존한다.
+  const categoryMeta = useMemo(() => Object.fromEntries(CATEGORIES.map((name) => {
+    const visual = resolveCategoryVisual(name, categoryPreferences)
+    return [name, {
+      color: visual.color,
+      bg: visual.bg,
+      icon: CATEGORY_ICON_COMPONENTS[visual.icon] || CATEGORY_META[name].icon,
+    }]
+  })), [categoryPreferences])
 
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -192,6 +210,30 @@ function App({ user }) {
   useEffect(() => {
     setBudgetInput(String(budgets[selectedMonth] ?? DEFAULT_BUDGET))
   }, [budgets, selectedMonth])
+
+  // Firebase의 사용자별 설정 문서에서 개인 카테고리 디자인을 불러온다.
+  // 로딩에 실패해도 기존 지출 및 예산 기능은 계속 사용할 수 있다.
+  useEffect(() => {
+    let active = true
+    setAppearanceLoading(true)
+    setAppearanceError('')
+    setCategoryPreferences({})
+    categoryAppearanceRepository.load(user.uid)
+      .then((preferences) => { if (active) setCategoryPreferences(preferences) })
+      .catch((error) => {
+        console.error('카테고리 디자인 조회 실패:', error)
+        if (active) setAppearanceError('카테고리 설정을 불러오지 못했어요. Firestore 권한을 확인해 주세요.')
+      })
+      .finally(() => { if (active) setAppearanceLoading(false) })
+    return () => { active = false }
+  }, [user.uid])
+
+  const saveCategoryAppearance = async (preferences) => {
+    const saved = await categoryAppearanceRepository.save(user.uid, preferences)
+    setCategoryPreferences(saved)
+    setAppearanceError('')
+    setFeedback('카테고리 색상과 아이콘을 저장했어요.')
+  }
 
   // 저장·수정·삭제 알림은 4.5초 뒤 사라진다.
   useEffect(() => {
@@ -281,8 +323,8 @@ function App({ user }) {
     name,
     value: monthlyExpenses.filter((expense) => expense.category === name)
       .reduce((sum, expense) => sum + Number(expense.amount), 0),
-    color: CATEGORY_META[name].color,
-  })).filter((entry) => entry.value > 0), [monthlyExpenses])
+    color: categoryMeta[name].color,
+  })).filter((entry) => entry.value > 0), [monthlyExpenses, categoryMeta])
 
   const weekData = useMemo(() => {
     const [year, month] = selectedMonth.split('-').map(Number)
@@ -524,13 +566,13 @@ function App({ user }) {
 
   const transactions = (items) => (
     <TransactionList items={items} onEdit={openEdit} onDelete={askToDelete} onAdd={openAdd}
-      deletingId={deletingId} disabled={saving || deletingId !== null || loading} />
+      deletingId={deletingId} disabled={saving || deletingId !== null || loading} categoryMeta={categoryMeta} />
   )
 
   const categoryBreakdown = (
     <div className="cw-category-list">
       {CATEGORIES.map((name) => {
-        const meta = CATEGORY_META[name]
+        const meta = categoryMeta[name]
         const Icon = meta.icon
         const item = categoryData.find((entry) => entry.name === name)
         const value = item ? item.value : 0
@@ -610,7 +652,7 @@ function App({ user }) {
           <div className="cw-day-total"><span>이날 사용한 금액</span><strong>{won(selectedDayTotal)}</strong><small>{selectedDayExpenses.length}건의 지출</small></div>
           {selectedDayExpenses.length > 0
             ? <TransactionList items={selectedDayExpenses} onEdit={openEdit} onDelete={askToDelete}
-                deletingId={deletingId} disabled={saving || deletingId !== null || loading} />
+                deletingId={deletingId} disabled={saving || deletingId !== null || loading} categoryMeta={categoryMeta} />
             : <div className="cw-calendar-empty"><span>🍀</span><strong>이날은 아직 지출 기록이 없어요.</strong><small>새로운 지출을 추가해 볼까요?</small></div>}
           <button type="button" className="cw-calendar-add" onClick={() => openAddOnDay(selectedDay)} disabled={loading || Boolean(loadError)}><Plus size={17} /> 이 날짜에 지출 추가하기</button>
         </> : <div className="cw-calendar-prompt"><CalendarDays size={36} /><strong>날짜를 선택해 주세요</strong><span>달력에서 날짜를 누르면 소비 기록이 나타나요.</span></div>}
@@ -662,8 +704,8 @@ function App({ user }) {
 
             <div className="cw-page-title">
               <div><span className="cw-eyebrow">CAMPUS WALLET ✳ {year}.{String(month).padStart(2, '0')}</span>
-                <h1>{activeTab === 'home' ? '오늘도 똑똑한 소비 🌷' : activeTab === 'analytics' ? '한눈에 보는 소비 리포트' : activeTab === 'settlement' ? '친구와 함께 똑똑하게 정산 ✨' : activeTab === 'calendar' ? '대학생 생활비 캘린더 🗓️' : '나의 지출 기록'}</h1>
-                <p>{activeTab === 'home' ? '작은 지출부터 차근차근, 내 생활비를 관리해요.' : activeTab === 'analytics' ? '이번 달 소비 패턴을 그래프로 살펴보세요.' : activeTab === 'settlement' ? '밥값·택시비를 원 단위까지 정확하게 나눠요.' : activeTab === 'calendar' ? '월세, 용돈, 결제일을 한곳에서 계획해요.' : '기록을 정리하고 필요한 항목을 수정할 수 있어요.'}</p>
+                <h1>{activeTab === 'home' ? '오늘도 똑똑한 소비 🌷' : activeTab === 'analytics' ? '한눈에 보는 소비 리포트' : activeTab === 'settlement' ? '친구와 함께 똑똑하게 정산 ✨' : activeTab === 'calendar' ? '대학생 생활비 캘린더 🗓️' : activeTab === 'appearance' ? '나만의 카테고리 꾸미기 🎨' : '나의 지출 기록'}</h1>
+                <p>{activeTab === 'home' ? '작은 지출부터 차근차근, 내 생활비를 관리해요.' : activeTab === 'analytics' ? '이번 달 소비 패턴을 그래프로 살펴보세요.' : activeTab === 'settlement' ? '밥값·택시비를 원 단위까지 정확하게 나눠요.' : activeTab === 'calendar' ? '월세, 용돈, 결제일을 한곳에서 계획해요.' : activeTab === 'appearance' ? '식비·카페·교통·쇼핑·기타의 색상과 아이콘을 골라 보세요.' : '기록을 정리하고 필요한 항목을 수정할 수 있어요.'}</p>
               </div>
               <button className="cw-primary-btn cw-desktop-add" type="button" onClick={openAdd} disabled={loading || Boolean(loadError)}><Plus size={18} /> 지출 추가</button>
             </div>
@@ -750,6 +792,13 @@ function App({ user }) {
 
                 {activeTab === 'calendar' && <LivingExpenseCalendar userId={user.uid} monthKey={selectedMonth} />}
 
+                {activeTab === 'appearance' && <CategoryAppearanceSettings
+                  preferences={categoryPreferences}
+                  onSave={saveCategoryAppearance}
+                  loading={appearanceLoading}
+                  error={appearanceError}
+                />}
+
                 {activeTab === 'history' && (
                   <>
                     <RecurringExpensePanel monthKey={selectedMonth} expenses={expenses}
@@ -818,7 +867,7 @@ function App({ user }) {
           <div className="cw-modal-top"><div><span className="cw-eyebrow">MY MONEY DIARY</span><h2 id="cw-modal-title">{editingId ? '지출 수정하기' : '새로운 지출 기록 ✏️'}</h2></div><button type="button" className="cw-icon-button" aria-label="닫기" onClick={() => setShowForm(false)} disabled={saving}><X size={21} /></button></div>
           <form onSubmit={saveExpense} className="cw-expense-form">
             <label htmlFor="cw-amount">지출 금액</label><div className="cw-amount-field"><input id="cw-amount" type="number" min="1" step="1" placeholder="예: 8000" value={amount} onChange={(event) => setAmount(event.target.value)} required /><span>원</span></div>
-            <label>카테고리</label><div className="cw-category-choices">{CATEGORIES.map((name) => { const meta = CATEGORY_META[name]; const Icon = meta.icon; return <button type="button" key={name} aria-pressed={category === name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}><span style={{ background: meta.bg, color: meta.color }}><Icon size={19} /></span><small>{name}</small></button> })}</div>
+            <label>카테고리</label><div className="cw-category-choices">{CATEGORIES.map((name) => { const meta = categoryMeta[name]; const Icon = meta.icon; return <button type="button" key={name} aria-pressed={category === name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}><span style={{ background: meta.bg, color: meta.color }}><Icon size={19} /></span><small>{name}</small></button> })}</div>
             <label htmlFor="cw-description">지출 내용</label><input id="cw-description" type="text" maxLength="80" placeholder="예: 점심 식사" value={description} onChange={(event) => setDescription(event.target.value)} required />
             <label htmlFor="cw-date">지출 날짜</label><input id="cw-date" type="date" value={expenseDate} onChange={(event) => setExpenseDate(event.target.value)} required />
             {formError && <p className="cw-field-error" role="alert">{formError}</p>}
