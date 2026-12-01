@@ -25,6 +25,8 @@ import DailySpendingGuide from './components/DailySpendingGuide'
 import RecurringExpensePanel from './components/RecurringExpensePanel'
 import SpendingInsights from './components/SpendingInsights'
 import { analyzeSpendingInsights } from './utils/spendingInsights'
+import { getDeleteCandidate } from './utils/deleteConfirmation'
+import './components/ExperiencePolish.css'
 import './App.css'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
@@ -64,13 +66,16 @@ const shortWon = (number) =>
     ? `${(Number(number) / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
     : Number(number).toLocaleString('ko-KR')
 
-function TransactionList({ items, onEdit, onDelete, deletingId, disabled }) {
+function TransactionList({ items, onEdit, onDelete, onAdd, deletingId, disabled }) {
   if (items.length === 0) {
     return (
-      <div className="cw-empty">
+      <div className="cw-empty cw-empty-friendly" role="status">
         <span className="cw-empty-emoji" aria-hidden="true">🌱</span>
-        <strong>아직 지출 내역이 없어요</strong>
-        <span>오른쪽 위의 + 지출 추가를 눌러 기록해 보세요.</span>
+        <strong>이번 달은 아직 지출 기록이 없어요</strong>
+        <span>작은 소비부터 하나씩 기록해 볼까요?</span>
+        {onAdd && <button type="button" className="cw-empty-add" onClick={onAdd} disabled={disabled}>
+          <Plus size={16} /> 첫 지출 기록하기
+        </button>}
       </div>
     )
   }
@@ -123,6 +128,7 @@ function App({ user }) {
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [feedback, setFeedback] = useState('')
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -181,6 +187,23 @@ function App({ user }) {
   useEffect(() => {
     setBudgetInput(String(budgets[selectedMonth] ?? DEFAULT_BUDGET))
   }, [budgets, selectedMonth])
+
+  // 저장·수정·삭제 알림은 4.5초 뒤 사라진다.
+  useEffect(() => {
+    if (!feedback) return undefined
+    const timer = window.setTimeout(() => setFeedback(''), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
+  // 삭제 확인창은 Escape로 취소할 수 있다.
+  useEffect(() => {
+    if (!pendingDelete) return undefined
+    const onEscape = (event) => {
+      if (event.key === 'Escape' && deletingId === null) setPendingDelete(null)
+    }
+    window.addEventListener('keydown', onEscape)
+    return () => window.removeEventListener('keydown', onEscape)
+  }, [pendingDelete, deletingId])
 
   useEffect(() => {
     if (!showForm) return undefined
@@ -431,6 +454,19 @@ function App({ user }) {
     }
   }
 
+  const askToDelete = (id) => {
+    if (saving || deletingId !== null || loading) return
+    const candidate = getDeleteCandidate(expenses, id)
+    if (candidate) setPendingDelete(candidate)
+  }
+
+  const confirmDelete = async () => {
+    if (!pendingDelete || saving || deletingId !== null || loading) return
+    const { id } = pendingDelete
+    setPendingDelete(null)
+    await deleteExpense(id)
+  }
+
   const deleteExpense = async (id) => {
     if (saving || deletingId !== null || loading) return
     setDeletingId(id)
@@ -482,7 +518,7 @@ function App({ user }) {
   }
 
   const transactions = (items) => (
-    <TransactionList items={items} onEdit={openEdit} onDelete={deleteExpense}
+    <TransactionList items={items} onEdit={openEdit} onDelete={askToDelete} onAdd={openAdd}
       deletingId={deletingId} disabled={saving || deletingId !== null || loading} />
   )
 
@@ -568,7 +604,7 @@ function App({ user }) {
           </div>
           <div className="cw-day-total"><span>이날 사용한 금액</span><strong>{won(selectedDayTotal)}</strong><small>{selectedDayExpenses.length}건의 지출</small></div>
           {selectedDayExpenses.length > 0
-            ? <TransactionList items={selectedDayExpenses} onEdit={openEdit} onDelete={deleteExpense}
+            ? <TransactionList items={selectedDayExpenses} onEdit={openEdit} onDelete={askToDelete}
                 deletingId={deletingId} disabled={saving || deletingId !== null || loading} />
             : <div className="cw-calendar-empty"><span>🍀</span><strong>이날은 아직 지출 기록이 없어요.</strong><small>새로운 지출을 추가해 볼까요?</small></div>}
           <button type="button" className="cw-calendar-add" onClick={() => openAddOnDay(selectedDay)} disabled={loading || Boolean(loadError)}><Plus size={17} /> 이 날짜에 지출 추가하기</button>
@@ -617,7 +653,6 @@ function App({ user }) {
           </header>
 
           <main className="cw-main-content">
-            {feedback && <div className="cw-feedback" role="status"><CircleCheck size={17} />{feedback}<button type="button" aria-label="알림 닫기" onClick={() => setFeedback('')}><X size={15} /></button></div>}
             {loadError && <div className="cw-alert" role="alert"><AlertCircle size={18} />{loadError}</div>}
 
             <div className="cw-page-title">
@@ -628,7 +663,10 @@ function App({ user }) {
               <button className="cw-primary-btn cw-desktop-add" type="button" onClick={openAdd} disabled={loading || Boolean(loadError)}><Plus size={18} /> 지출 추가</button>
             </div>
 
-            {loading ? <div className="cw-loading" role="status">🍃 생활비 정보를 불러오는 중이에요...</div> : (
+            {loading ? <section className="cw-loading-friendly" role="status" aria-live="polite" aria-busy="true">
+              <div className="cw-loading-friendly-title"><span className="cw-loading-spinner" aria-hidden="true" /><div><strong>생활비 정보를 불러오고 있어요</strong><p>나의 기록을 차곡차곡 준비하는 중이에요 🌷</p></div></div>
+              <div className="cw-loading-placeholder" aria-hidden="true"><div /><div /><div /></div>
+            </section> : (
               <>
                 {activeTab === 'home' && (
                   <>
@@ -746,6 +784,25 @@ function App({ user }) {
       <nav className="cw-bottom-nav" aria-label="모바일 메뉴">
         {NAV_ITEMS.map(({ key, label, icon: Icon }) => <button type="button" key={key} className={`${activeTab === key && key !== 'add' ? 'is-active' : ''} ${key === 'add' ? 'cw-bottom-add' : ''}`} onClick={() => navigate(key)}><Icon size={21} /><span>{label}</span></button>)}
       </nav>
+
+      {feedback && <div className={`cw-toast-polish ${/실패|못했|오류/.test(feedback) ? 'is-error' : 'is-success'}`} role="status" aria-live="polite">
+        {/실패|못했|오류/.test(feedback) ? <AlertCircle size={20} /> : <CircleCheck size={20} />}
+        <span>{feedback}</span>
+        <button type="button" aria-label="알림 닫기" onClick={() => setFeedback('')}><X size={17} /></button>
+      </div>}
+
+      {pendingDelete && <div className="cw-confirm-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && deletingId === null) setPendingDelete(null) }}>
+        <section className="cw-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cw-confirm-title" aria-describedby="cw-confirm-description">
+          <div className="cw-confirm-icon" aria-hidden="true"><Trash2 size={23} /></div>
+          <h2 id="cw-confirm-title">이 지출을 삭제할까요?</h2>
+          <p id="cw-confirm-description">한 번 삭제한 지출은 복구할 수 없어요. 아래 내역을 확인해 주세요.</p>
+          <div className="cw-confirm-expense"><strong>{pendingDelete.description}</strong><span>{won(pendingDelete.amount)}</span></div>
+          <div className="cw-confirm-actions">
+            <button type="button" className="cw-confirm-cancel" autoFocus onClick={() => setPendingDelete(null)}>취소</button>
+            <button type="button" className="cw-confirm-delete" onClick={confirmDelete}><Trash2 size={16} /> 삭제하기</button>
+          </div>
+        </section>
+      </div>}
 
       {showForm && <div className="cw-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setShowForm(false) }}>
         <section className="cw-modal" role="dialog" aria-modal="true" aria-labelledby="cw-modal-title">

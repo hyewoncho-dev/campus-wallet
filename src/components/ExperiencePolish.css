@@ -1,0 +1,86 @@
+/* Campus Wallet - 화면 사용성 개선: 삭제 확인, 알림, 빈 화면, 로딩 */
+.cw-confirm-overlay {
+  position: fixed; inset: 0; z-index: 1300;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(35, 49, 43, .43);
+  backdrop-filter: blur(5px);
+}
+.cw-confirm-dialog {
+  width: min(100%, 410px); border-radius: 24px;
+  background: #fffefa; border: 1px solid #e5eddf;
+  padding: 29px 25px 24px; color: #31483c;
+  box-shadow: 0 26px 70px rgba(35, 55, 40, .22); text-align: center;
+}
+.cw-confirm-icon {
+  width: 54px; height: 54px; border-radius: 18px;
+  background: #fff0e8; color: #cf7d6c;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+}
+.cw-confirm-dialog h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.4; }
+.cw-confirm-dialog p { margin: 0 0 19px; color: #728477; font-size: 13px; line-height: 1.7; }
+.cw-confirm-expense {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  text-align: left; background: #f5f8f1; padding: 15px; border-radius: 13px;
+  margin-bottom: 20px; font-size: 14px;
+}
+.cw-confirm-expense strong { overflow-wrap: anywhere; }
+.cw-confirm-expense span { color: #c56e5d; font-weight: 700; white-space: nowrap; }
+.cw-confirm-actions { display: flex; gap: 10px; }
+.cw-confirm-actions button {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; border: none; border-radius: 13px; cursor: pointer;
+  font-size: 14px; font-weight: 700;
+}
+.cw-confirm-cancel { background: #eef3ed; color: #52705f; }
+.cw-confirm-delete { background: #db8b7a; color: white; }
+.cw-confirm-cancel:hover { background: #e1eae1; }
+.cw-confirm-delete:hover { background: #c97767; }
+.cw-confirm-actions button:focus-visible,
+.cw-toast-polish button:focus-visible,
+.cw-empty-add:focus-visible { outline: 3px solid #5f9277; outline-offset: 3px; }
+
+.cw-toast-polish {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+  z-index: 1500; display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: calc(100vw - 30px);
+  border: 1px solid #cfe5d4; background: #f3fff5; color: #3d7350;
+  padding: 13px 14px; border-radius: 15px; box-shadow: 0 14px 35px #304d381d;
+  font-size: 13px; font-weight: 650; animation: cw-toast-enter .22s ease-out;
+}
+.cw-toast-polish.is-error { background: #fff4f0; border-color: #f1d4c9; color: #9c5646; }
+.cw-toast-polish span { overflow-wrap: anywhere; }
+.cw-toast-polish button { display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: inherit; border: 0; background: transparent; cursor: pointer; padding: 4px; }
+@keyframes cw-toast-enter { from { opacity: 0; transform: translate(-50%, -12px); }
+  to { opacity: 1; transform: translate(-50%, 0); } }
+
+.cw-empty-friendly { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cw-empty-friendly strong { color: #35513e; }
+.cw-empty-add { display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; background: #e1efe1; color: #436d4b; border: none;
+  border-radius: 12px; padding: 10px 15px; font-weight: 700; cursor: pointer; }
+.cw-empty-add:hover { background: #d3e7d6; }
+
+.cw-loading-friendly { border: 1px solid #e6eee5; border-radius: 22px;
+  padding: 25px; background: #fffcf8; margin-top: 12px; }
+.cw-loading-friendly-title { display: flex; align-items: center; gap: 14px; }
+.cw-loading-friendly-title strong { color: #496a53; }
+.cw-loading-friendly-title p { margin: 5px 0 0; color: #8d9d91; font-size: 13px; }
+.cw-loading-spinner { display: inline-block; width: 33px; height: 33px; flex-shrink: 0;
+  border: 4px solid #dcece0; border-top-color: #72af8b; border-radius: 50%;
+  animation: cw-spin .8s linear infinite; }
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+.cw-loading-placeholder { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+.cw-loading-placeholder div { height: 85px; border-radius: 14px;
+  background: linear-gradient(110deg, #edf5ec 10%, #f8fbf7 35%, #edf5ec 60%);
+  background-size: 200% 100%; animation: cw-shimmer 1.4s linear infinite; }
+@keyframes cw-shimmer { to { background-position-x: -200%; } }
+@media (max-width: 540px) {
+  .cw-confirm-dialog { padding: 24px 18px 20px; }
+  .cw-loading-placeholder { grid-template-columns: 1fr; }
+  .cw-loading-placeholder div { height: 54px; }
+  .cw-toast-polish { top: 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-toast-polish, .cw-loading-spinner, .cw-loading-placeholder div { animation: none; }
+}
