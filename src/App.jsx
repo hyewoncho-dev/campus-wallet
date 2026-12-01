@@ -30,6 +30,7 @@ import './components/ExperiencePolish.css'
 import './App.css'
 import BillSplitCalculator from './components/BillSplitCalculator'
 import './components/BillSplitCalculator.css'
+import LivingExpenseCalendar from './components/LivingExpenseCalendar'
 
 const DEFAULT_BUDGET = appConfigManager.getDefaultBudget()
 const CATEGORY_META = {
@@ -45,6 +46,7 @@ const NAV_ITEMS = [
   { key: 'analytics', label: '통계', icon: ChartColumnIncreasing },
   { key: 'add', label: '추가', icon: Plus },
   { key: 'history', label: '내역', icon: ReceiptText },
+  { key: 'calendar', label: '일정', icon: CalendarRange },
   { key: 'settlement', label: '정산', icon: Calculator },
 ]
 
@@ -660,8 +662,8 @@ function App({ user }) {
 
             <div className="cw-page-title">
               <div><span className="cw-eyebrow">CAMPUS WALLET ✳ {year}.{String(month).padStart(2, '0')}</span>
-                <h1>{activeTab === 'home' ? '오늘도 똑똑한 소비 🌷' : activeTab === 'analytics' ? '한눈에 보는 소비 리포트' : activeTab === 'settlement' ? '친구와 함께 똑똑하게 정산 ✨' : '나의 지출 기록'}</h1>
-                <p>{activeTab === 'home' ? '작은 지출부터 차근차근, 내 생활비를 관리해요.' : activeTab === 'analytics' ? '이번 달 소비 패턴을 그래프로 살펴보세요.' : activeTab === 'settlement' ? '밥값·택시비를 원 단위까지 정확하게 나눠요.' : '기록을 정리하고 필요한 항목을 수정할 수 있어요.'}</p>
+                <h1>{activeTab === 'home' ? '오늘도 똑똑한 소비 🌷' : activeTab === 'analytics' ? '한눈에 보는 소비 리포트' : activeTab === 'settlement' ? '친구와 함께 똑똑하게 정산 ✨' : activeTab === 'calendar' ? '대학생 생활비 캘린더 🗓️' : '나의 지출 기록'}</h1>
+                <p>{activeTab === 'home' ? '작은 지출부터 차근차근, 내 생활비를 관리해요.' : activeTab === 'analytics' ? '이번 달 소비 패턴을 그래프로 살펴보세요.' : activeTab === 'settlement' ? '밥값·택시비를 원 단위까지 정확하게 나눠요.' : activeTab === 'calendar' ? '월세, 용돈, 결제일을 한곳에서 계획해요.' : '기록을 정리하고 필요한 항목을 수정할 수 있어요.'}</p>
               </div>
               <button className="cw-primary-btn cw-desktop-add" type="button" onClick={openAdd} disabled={loading || Boolean(loadError)}><Plus size={18} /> 지출 추가</button>
             </div>
@@ -745,6 +747,8 @@ function App({ user }) {
                 )}
 
                 {activeTab === 'settlement' && <BillSplitCalculator />}
+
+                {activeTab === 'calendar' && <LivingExpenseCalendar userId={user.uid} monthKey={selectedMonth} />}
 
                 {activeTab === 'history' && (
                   <>

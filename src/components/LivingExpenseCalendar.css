@@ -1,0 +1,78 @@
+/* Campus Wallet 생활비 캘린더 - 모든 선택자는 cw-life로 제한한다. */
+.cw-life-root { display:flex; flex-direction:column; gap:20px; color:#405b49; }
+.cw-life-intro { background:linear-gradient(117deg,#e9f5e8,#fcf8e5 70%,#fff0e9); border:1px solid #e3eedc; border-radius:24px; padding:27px 29px; }
+.cw-life-kicker { display:inline-flex; gap:6px; align-items:center; font-weight:900; font-size:10px; letter-spacing:1.4px; color:#73a477; }
+.cw-life-intro h2 { margin:10px 0 5px; font-size:24px; font-weight:900; color:#36543f; }
+.cw-life-intro p { margin:0 0 10px; font-size:13px; color:#697f6d; }
+.cw-life-intro small { font-size:11px; line-height:1.6; color:#839080; }
+.cw-life-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.cw-life-summary > div { background:white; border:1px solid #e9eee5; border-radius:18px; padding:19px 16px; display:flex; flex-direction:column; gap:8px; }
+.cw-life-summary span { color:#889b8c; font-size:12px; font-weight:800; }
+.cw-life-summary strong { color:#3e6546; font-size:22px; font-weight:900; overflow-wrap:anywhere; }
+.cw-life-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr); gap:17px; align-items:start; }
+.cw-life-panel { min-width:0; background:white; border:1px solid #e9eee5; border-radius:22px; padding:22px; }
+.cw-life-panel-title { display:flex; flex-direction:column; gap:4px; margin-bottom:18px; }
+.cw-life-panel-title h3 { margin:0; color:#3b5844; font-weight:900; font-size:17px; }
+.cw-life-panel-title > span { font-size:11px; color:#92a192; }
+.cw-life-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.cw-life-weekday { text-align:center; color:#8c9e91; font-size:11px; font-weight:900; padding:7px 0; }
+.cw-life-weekday:nth-child(7) { color:#c68c83; }
+.cw-life-day,.cw-life-day-blank { min-width:0; min-height:64px; border-radius:11px; }
+.cw-life-day { background:#f8faf7; border:1px solid transparent; color:#47604d; cursor:pointer; display:flex; flex-direction:column; gap:5px; align-items:center; justify-content:center; font-size:13px; font-weight:900; transition:background .15s; }
+.cw-life-day:hover:not(:disabled) { background:#eaf5e9; }
+.cw-life-day.is-selected { border-color:#7fb18b; background:#edf8ea; color:#2d774a; box-shadow:0 0 0 1px #d5e9d4; }
+.cw-life-day:focus-visible { outline:3px solid #69a875; outline-offset:1px; }
+.cw-life-day:disabled { opacity:.6; cursor:not-allowed; }
+.cw-life-day small { color:#7b977d; font-size:9px; }
+.cw-life-dots { display:flex; gap:3px; min-height:6px; }
+.cw-life-dots i,.cw-life-legend i { width:6px; height:6px; flex-shrink:0; display:inline-block; border-radius:50%; background:#d8e2da; }
+.cw-life-dots .type-fixed,.cw-life-legend .type-fixed { background:#eb9c7b; }
+.cw-life-dots .type-income,.cw-life-legend .type-income { background:#7ab797; }
+.cw-life-dots .type-payment,.cw-life-legend .type-payment { background:#9684d0; }
+.cw-life-legend { display:flex; gap:13px; flex-wrap:wrap; margin-top:13px; color:#8b9b8d; font-size:10px; }
+.cw-life-legend span { display:inline-flex; align-items:center; gap:5px; }
+.cw-life-detail { margin-top:20px; border-top:1px solid #eef1ed; padding-top:17px; }
+.cw-life-detail h4 { display:flex; gap:10px; align-items:center; margin:0 0 12px; color:#49614e; font-size:13px; }
+.cw-life-detail h4 small { font-size:11px; color:#9aaa9a; }
+.cw-life-empty { background:#f8faf7; border-radius:13px; padding:17px; text-align:center; color:#8c9d8f; font-size:12px; }
+.cw-life-detail ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:9px; }
+.cw-life-detail li { background:#f8faf7; border-radius:13px; display:flex; align-items:center; gap:10px; padding:10px; min-width:0; }
+.cw-life-event-icon { flex-shrink:0; width:33px; height:33px; border-radius:10px; display:grid; place-items:center; background:#fff0ea; }
+.cw-life-event-icon.type-income { background:#e7f4eb; }
+.cw-life-event-icon.type-payment { background:#f0ecfd; }
+.cw-life-detail li > div { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+.cw-life-detail li strong { font-size:12px; overflow-wrap:anywhere; }
+.cw-life-detail li small { color:#94a394; font-size:10px; }
+.cw-life-detail li b { font-size:12px; color:#627665; white-space:nowrap; }
+.cw-life-detail li button { flex-shrink:0; cursor:pointer; border:0; color:#b1a1a0; background:transparent; padding:5px; }
+.cw-life-detail li button:disabled { opacity:.45; cursor:not-allowed; }
+.cw-life-form { display:flex; flex-direction:column; gap:9px; }
+.cw-life-form label { font-size:12px; font-weight:900; color:#617566; margin-top:4px; }
+.cw-life-form input,.cw-life-form select { width:100%; max-width:100%; padding:12px; background:#fcfdfb; border:1px solid #e2e9df; border-radius:12px; color:#425b48; font-size:13px; }
+.cw-life-form input:focus,.cw-life-form select:focus { outline:2px solid #8fbe97; }
+.cw-life-help { font-size:11px; line-height:1.5; color:#97a699; margin:3px 0 5px; }
+.cw-life-save { margin-top:7px; width:100%; border:0; cursor:pointer; border-radius:13px; background:#77ad81; color:white; font-size:13px; font-weight:900; display:flex; justify-content:center; align-items:center; gap:7px; padding:13px 14px; }
+.cw-life-save:disabled { opacity:.5; cursor:not-allowed; }
+.cw-life-error { border-radius:11px; padding:11px; background:#fff0ed; color:#b45a4b; font-size:12px; display:flex; align-items:center; gap:6px; }
+.cw-life-notice { border-radius:11px; padding:11px; background:#eaf6e9; color:#4c875c; font-size:12px; }
+.cw-life-state { display:flex; align-items:center; gap:8px; padding:12px; margin-bottom:12px; font-size:12px; color:#6a9d79; }
+.cw-life-spin { animation:cw-life-spin 1s linear infinite; }
+@keyframes cw-life-spin { to { transform:rotate(360deg); } }
+@media (max-width:1080px) { .cw-life-layout { grid-template-columns:1fr; } }
+@media (max-width:560px) {
+  .cw-life-intro { padding:20px; }
+  .cw-life-intro h2 { font-size:21px; }
+  .cw-life-summary { gap:7px; }
+  .cw-life-summary > div { padding:12px 9px; }
+  .cw-life-summary span { font-size:10px; line-height:1.35; }
+  .cw-life-summary strong { font-size:15px; }
+  .cw-life-panel { padding:14px; }
+  .cw-life-calendar { gap:3px; }
+  .cw-life-day,.cw-life-day-blank { min-height:48px; }
+  .cw-life-day { font-size:12px; }
+  .cw-life-legend { gap:8px; }
+  .cw-life-detail li { flex-wrap:wrap; }
+  .cw-bottom-nav { gap:0; padding-left:4px; padding-right:4px; }
+  .cw-bottom-nav button { min-width:0; flex:1; padding:5px 1px; font-size:9px; }
+  .cw-bottom-nav .cw-bottom-add { min-width:44px; max-width:50px; flex:0 0 44px; }
+}
